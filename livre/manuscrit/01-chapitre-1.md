@@ -50,9 +50,7 @@ Le phare ralentit son faisceau. Il le pose doucement sur la barque, le temps de 
 
 La barque trouve la passe. Elle glisse jusqu'au quai. Quelqu'un attache une corde, et la nuit paraît tout de suite moins grande.
 
-*Six,* pense le phare, et il est content.
-
-Puis il s'aperçoit d'une chose étrange. Il a compté six bateaux. Pourtant, hier, il en avait compté sept. Et la veille, sept encore.
+Puis il s'aperçoit d'une chose étrange. Il a compté cinq bateaux. Pourtant, hier, il en avait compté six. Et la veille, six encore.
 
 Il tourne sa lumière vers la mer, une fois, deux fois. Il cherche. Il attend.
 
