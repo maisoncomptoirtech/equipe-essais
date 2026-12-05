@@ -2,7 +2,7 @@
 # (sur accord de Saïd). Jamais dans ComptoirPilote ni dans mct-studio.
 # Claude Code s'identifie avec l'ABONNEMENT de Saïd (secret CLAUDE_CODE_OAUTH_TOKEN, créé par lui avec
 # « claude setup-token » et collé par lui dans GitHub ; jamais montré dans un chat).
-# Garde-fous : 15 minutes au plus, 10 tours au plus, un seul travail à la fois.
+# Garde-fous : 15 minutes au plus, 10 tours au plus, un seul travail à la fois PAR ticket ou pull request.
 name: Claude Code (essai MCT)
 
 on:
@@ -11,15 +11,17 @@ on:
   issue_comment:
     types: [created]
 
-concurrency:
-  group: claude-essai
-  cancel-in-progress: false
-
 jobs:
   claude:
+    # Les commentaires des robots (Claude lui-même, Codex, GitHub Actions) ne déclenchent rien.
     if: >-
       (github.event_name == 'issues' && contains(github.event.issue.body, '@claude')) ||
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude'))
+      (github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot' && contains(github.event.comment.body, '@claude'))
+    # Une file PAR ticket ou pull request : deux missions indépendantes ne s'annulent jamais entre elles
+    # (correction du 5/12 : la file globale « claude-essai » avait annulé l'exécution 47578434372).
+    concurrency:
+      group: claude-${{ github.event.issue.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
