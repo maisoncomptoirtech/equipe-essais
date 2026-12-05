@@ -1,0 +1,45 @@
+# À copier dans le dépôt d'ESSAI maisoncomptoirtech/equipe-essais, sous .github/workflows/claude.yml
+# (sur accord de Saïd). Jamais dans ComptoirPilote ni dans mct-studio.
+# Claude Code s'identifie avec l'ABONNEMENT de Saïd (secret CLAUDE_CODE_OAUTH_TOKEN, créé par lui avec
+# « claude setup-token » et collé par lui dans GitHub ; jamais montré dans un chat).
+# Garde-fous : 15 minutes au plus, 10 tours au plus, un seul travail à la fois.
+name: Claude Code (essai MCT)
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: claude-essai
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    if: >-
+      (github.event_name == 'issues' && contains(github.event.issue.body, '@claude')) ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      # Jamais de repli payant : si une clé API Anthropic est posée dans ce dépôt, on s'arrête. Si le forfait est
+      # épuisé, Claude Code s'arrête et le dit ; MCT met alors la tâche en pause.
+      - name: Pas de repli payant
+        env:
+          CLE: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$CLE" ]; then echo "Clé API payante présente dans le dépôt : refus (forfait seulement)."; exit 1; fi
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: "--max-turns 10"

@@ -1,0 +1,53 @@
+# À copier dans le dépôt d'ESSAI equipe-essais (sur accord de Saïd), sous .github/workflows/livre.yml.
+# Export du livre à chaque pull request qui touche livre/ : couverture → EPUB contrôlé → PDF lisible.
+# AUCUNE IA, aucun service payant. Coût : quelques minutes GitHub Actions du propriétaire du dépôt.
+name: Export du livre (essai MCT)
+
+on:
+  pull_request:
+    paths: ["livre/**", "outils/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: livre-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Outils (pandoc, rsvg, poppler, EPUBCheck)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pandoc librsvg2-bin poppler-utils fonts-dejavu-core > /dev/null
+          python3 -m pip install --quiet --user epubcheck==5.4.0
+          echo "EPUBCHECK_JAR=$(python3 -c 'import epubcheck, os; print(os.path.join(os.path.dirname(epubcheck.__file__), "epubcheck.jar"))')" >> "$GITHUB_ENV"
+      - name: Construire et contrôler
+        env:
+          NAVIGATEUR: google-chrome
+        run: bash outils/construire.sh livre sortie
+      - uses: actions/upload-artifact@v4
+        with:
+          name: livre
+          path: |
+            sortie/livre.epub
+            sortie/livre.pdf
+            sortie/couverture.png
+            sortie/epubcheck.txt
+          retention-days: 14
+      - name: Résultat dans la pull request (lu par MCT)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            cat sortie/resume.md
+            echo
+            echo "Fichiers (EPUB, PDF, couverture) : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > commentaire.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file commentaire.md

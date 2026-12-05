@@ -1,0 +1,9 @@
+# Fiche du livre (fictif, pour le premier essai Édition). Les outils lisent ce fichier.
+titre: "Le phare qui comptait les bateaux"
+sous_titre: "Un conte en trois chapitres"
+auteur: "Maison Comptoir Tech (essai)"
+langue: fr
+identifiant: "urn:uuid:7f0c2a5e-3b1d-4c8e-9a2f-000000000001"
+couleur_fond: "#111111"
+couleur_titre: "#C9A227"
+couleur_texte: "#F5F1E6"
