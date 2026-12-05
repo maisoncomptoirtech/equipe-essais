@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des projets — DÉMONSTRATION</title>
+<style>
+  :root { --fond:#f6f5f2; --texte:#1d1d1b; --carte:#fff; --bord:#d9d6cf; --demo:#8a4b00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--fond); color:var(--texte); }
+  header, main { max-width:1100px; margin:0 auto; padding:1rem; }
+  .bandeau-demo { background:#fff3cd; border:2px dashed var(--demo); color:var(--demo); padding:.75rem 1rem; border-radius:8px; font-weight:600; }
+  h1 { font-size:1.5rem; margin:1rem 0 .25rem; }
+  .zone-demo { border:2px dashed var(--demo); border-radius:10px; padding:1rem; position:relative; }
+  .zone-demo > .etiquette { position:absolute; top:-.8rem; left:1rem; background:var(--fond); color:var(--demo); padding:0 .5rem; font-size:.85rem; font-weight:700; }
+  #projets { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); }
+  article { background:var(--carte); border:1px solid var(--bord); border-radius:8px; padding:1rem; }
+  article h2 { font-size:1.15rem; margin:0 0 .5rem; }
+  h3 { font-size:.95rem; margin:.9rem 0 .3rem; }
+  ul { margin:0; padding-left:1.2rem; }
+  .pastille { display:inline-block; padding:.05rem .55rem; border-radius:999px; font-size:.82rem; font-weight:600; border:1px solid currentColor; }
+  .etat-en-cours { color:#0b5394; } .etat-termine { color:#1b6b2f; } .etat-attente { color:#9c3d00; }
+  .attente-decision { background:#fff1e6; border-left:4px solid #9c3d00; padding:.4rem .6rem; border-radius:4px; margin:.3rem 0; }
+  .vide { color:#555; font-style:italic; }
+  @media (max-width:600px) { header, main { padding:.6rem; } }
+</style>
+</head>
+<body>
+<!-- Vue FICTIVE : projets, personnes et décisions inventés. Aucune donnée réelle. -->
+<header>
+  <div class="bandeau-demo" role="note">DONNÉES DE DÉMONSTRATION — projets et personnes fictifs, rien de réel.</div>
+  <h1>Suivi des projets</h1>
+  <p><a href="index.html">← Retour à la page d'essai</a></p>
+</header>
+<main>
+  <section class="zone-demo" aria-label="Données de démonstration">
+    <span class="etiquette">DÉMO · fictif</span>
+    <div id="projets"></div>
+  </section>
+</main>
+<script>
+// === DONNÉES DE DÉMONSTRATION (fictives) — à remplacer par une vraie source plus tard ===
+const ROLES = { responsable:"Responsable", redacteur:"Rédacteur", relecteur:"Relecteur", designer:"Designer", developpeur:"Développeur" };
+const ETATS = { en_cours:"En cours", termine:"Terminé", attente_decision:"En attente de votre décision" };
+const DONNEES_DEMO = [
+  { nom:"Projet Lavande (fictif)", equipe:[{nom:"Camille Exemple",role:"responsable"},{nom:"Alex Modèle",role:"redacteur"}],
+    taches:[{titre:"Plan du chapitre 1",etat:"termine"},{titre:"Rédaction du chapitre 2",etat:"en_cours"},{titre:"Choix du titre définitif",etat:"attente_decision"}] },
+  { nom:"Projet Horizon (fictif)", equipe:[{nom:"Sam Test",role:"developpeur"},{nom:"Robin Factice",role:"designer"},{nom:"Dominique Imaginaire",role:"relecteur"}],
+    taches:[{titre:"Maquette de l'accueil",etat:"termine"},{titre:"Page de connexion",etat:"en_cours"},{titre:"Palette de couleurs",etat:"attente_decision"},{titre:"Relecture des textes",etat:"attente_decision"}] },
+  { nom:"Projet Brume (fictif)", equipe:[{nom:"Camille Exemple",role:"responsable"}],
+    taches:[{titre:"Cadrage",etat:"en_cours"}] }
+];
+// === FIN DES DONNÉES DE DÉMONSTRATION ===
+
+const conteneur = document.getElementById("projets");
+function el(tag, texte, classe) { const e = document.createElement(tag); if (texte) e.textContent = texte; if (classe) e.className = classe; return e; }
+function section(titre, items, classeItem) {
+  const frag = document.createDocumentFragment();
+  frag.append(el("h3", titre + " (" + items.length + ")"));
+  if (!items.length) { frag.append(el("p", "Aucun élément.", "vide")); return frag; }
+  const ul = el("ul");
+  items.forEach(t => { const li = el("li", t.titre); if (classeItem) li.className = classeItem; ul.append(li); });
+  frag.append(ul); return frag;
+}
+DONNEES_DEMO.forEach(p => {
+  const a = el("article"); a.append(el("h2", p.nom));
+  a.append(el("h3", "Qui travaille dessus"));
+  const eq = el("ul");
+  p.equipe.forEach(m => eq.append(el("li", m.nom + " — " + ROLES[m.role])));
+  a.append(eq);
+  const par = e => p.taches.filter(t => t.etat === e);
+  a.append(section(ETATS.attente_decision, par("attente_decision"), "attente-decision"));
+  a.append(section(ETATS.en_cours, par("en_cours")));
+  a.append(section(ETATS.termine, par("termine")));
+  conteneur.append(a);
+});
+</script>
+</body>
+</html>
